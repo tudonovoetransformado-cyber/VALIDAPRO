@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Aurora Coop - ValidaPro</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --aurora-red: #E30613; --aurora-orange: #F7941D; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #010409; color: #ffffff; margin: 0; height: 100vh; overflow: hidden; }
+
+/* TELAS MESTRAS */
+.tela-mestra { display: none; height: 100vh; width: 100%; flex-direction: column; position: fixed; top: 0; left: 0; background: #010409; z-index: 100; }
+.tela-mestra.ativa { display: flex !important; }
+
+/* APP LAYOUT */
+.app-container { display: flex; flex-direction: column; height: 100%; width: 100%; }
+.app-header { padding: 20px; background: #010409; border-bottom: 1px solid #21262d; display: flex; justify-content: space-between; align-items: center; }
+.app-main { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 120px; width: 100%; max-width: 500px; margin: 0 auto; }
+.aba-pagina { display: none; width: 100%; }
+.aba-pagina.ativa { display: block !important; }
+
+/* CARDS E UI */
+.card-urgent { background: linear-gradient(135deg, #E30613, #F7941D); border-radius: 28px; padding: 30px; text-align: center; box-shadow: 0 10px 30px rgba(227, 6, 19, 0.4); margin-bottom: 20px; width: 100%; cursor: pointer; }
+.card-stats { background: #0d1117; border: 1px solid #21262d; border-radius: 24px; padding: 15px; flex: 1; text-align: center; }
+.card-item { background: #111827; border: 1px solid #1f2937; border-radius: 20px; padding: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 15px; }
+.btn-aurora { background: linear-gradient(135deg, var(--aurora-red), var(--aurora-orange)); height: 60px; border-radius: 18px; font-weight: 700; color: white; border: none; cursor: pointer; text-transform: uppercase; width: 100%; }
+.input-ios { background: #161b22 !important; border: 1px solid #30363d !important; height: 60px; padding: 0 20px; border-radius: 16px; width: 100%; color: white !important; outline: none; margin-bottom: 10px; }
+
+/* OVERLAY VENCIDOS */
+#notificacao_vencidos { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 2000; padding: 20px; overflow-y: auto; backdrop-filter: blur(10px); }
+
+/* UNIFORME GRID */
+.merch-item { display: flex; align-items: center; gap: 10px; padding: 10px; background: #161b22; border-radius: 12px; margin-bottom: 5px; font-size: 13px; }
+.grid-uniforme { display: grid; grid-template-columns: 1fr 80px; gap: 8px; background: #010409; padding: 10px; border-radius: 12px; margin-top: 5px; border: 1px solid #30363d; }
+.input-uni { background: #0d1117; border: 1px solid #30363d; color: white; border-radius: 8px; padding: 5px; font-size: 11px; outline: none; text-align: center; }
+
+/* NAV */
+.nav-bar { background: rgba(13, 17, 23, 0.8); backdrop-filter: blur(20px); border-top: 1px solid #21262d; height: 90px; position: fixed; bottom: 0; width: 100%; display: flex; justify-content: space-around; align-items: center; z-index: 1000; padding-bottom: 15px; }
+.nav-btn { background: none; border: none; color: #8b949e; flex: 1; display: flex; flex-direction: column; align-items: center; font-size: 10px; font-weight: 600; cursor: pointer; gap: 5px; }
+.nav-btn.ativa { color: var(--aurora-orange); }
+
+.prod-img { width: 60px; height: 60px; border-radius: 12px; object-fit: cover; background: #000; }
+.avatar { width: 45px; height: 45px; border-radius: 12px; background: linear-gradient(var(--aurora-red), var(--aurora-orange)); display: flex; align-items: center; justify-content: center; font-weight: 800; color: white; }
+</style>
+</head>
+<body>
+
+<!-- TELA LOGIN -->
+<div id="TELA_LOGIN" class="tela-mestra ativa">
+    <div class="flex flex-col justify-center items-center h-full p-8 space-y-12">
+        <div class="text-center">
+            <h1 class="text-6xl font-black italic text-white uppercase tracking-tighter">AURORA</h1>
+            <p class="text-orange-500 font-bold uppercase tracking-[0.3em] mt-2 italic text-center text-[10px]">VALIDAPRO & TIMBRE</p>
+        </div>
+        <div class="bg-[#0d1117] border border-[#21262d] rounded-[2rem] p-8 w-full max-w-sm space-y-5">
+            <input type="email" id="log_email" class="input-ios" placeholder="E-mail">
+            <input type="password" id="log_pass" class="input-ios" placeholder="Senha">
+            <button onclick="fazerLogin()" class="btn-aurora">Entrar</button>
+        </div>
+        <button onclick="irParaCadastro()" class="text-orange-500 font-bold uppercase text-[11px] underline">Criar Novo Usuário</button>
+    </div>
+</div>
+
+<!-- TELA CADASTRO -->
+<div id="TELA_CADASTRO" class="tela-mestra">
+    <div class="flex flex-col justify-center items-center h-full p-8 space-y-10">
+        <h1 class="text-5xl font-black italic text-white uppercase">AURORA</h1>
+        <div class="bg-[#0d1117] border border-[#21262d] rounded-[2rem] p-8 w-full max-w-sm space-y-4">
+            <h2 class="text-center font-bold text-xs text-emerald-500 uppercase">Novo Promotor</h2>
+            <input type="text" id="reg_nome" class="input-ios" placeholder="Nome Completo">
+            <input type="email" id="reg_email" class="input-ios" placeholder="E-mail">
+            <input type="password" id="reg_pass" class="input-ios" placeholder="Senha">
+            <button onclick="registrar()" class="btn-aurora" style="background: #10b981;">Finalizar Cadastro</button>
+        </div>
+        <button onclick="irParaLogin()" class="text-slate-500 font-bold uppercase text-[11px]">Voltar ao Login</button>
+    </div>
+</div>
+
+<!-- NOTIFICAÇÃO OVERLAY -->
+<div id="notificacao_vencidos">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-black uppercase italic text-orange-500">Produtos Críticos</h2>
+        <button onclick="fecharNotificacao()" class="text-white text-3xl"><i class="fas fa-times-circle"></i></button>
+    </div>
+    <div id="lista_vencidos_detalhe" class="space-y-4 pb-20"></div>
+</div>
+
+<!-- TELA APP -->
+<div id="TELA_APP" class="tela-mestra">
+    <div class="app-container">
+        <header class="app-header">
+            <div class="flex items-center gap-4">
+                <div class="avatar">A</div>
+                <div>
+                    <h2 class="text-sm font-bold uppercase text-white leading-none" id="header_nome">USUÁRIO</h2>
+                    <p class="text-[10px] text-orange-500 font-bold uppercase mt-1" id="header_loja">LOJA NÃO INFORMADA</p>
+                </div>
+            </div>
+            <button onclick="logout()" class="text-slate-500"><i class="fas fa-sign-out-alt text-2xl"></i></button>
+        </header>
+
+        <div class="app-main">
+            <!-- HOME -->
+            <div id="tab_home" class="aba-pagina ativa">
+                <div class="card-urgent" onclick="abrirNotificacao()">
+                    <p class="text-white/80 text-[11px] font-bold uppercase tracking-widest">Atenção Crítica</p>
+                    <h3 class="text-7xl font-black" id="crit_count">0</h3>
+                    <p class="text-xs text-white font-bold italic uppercase mt-2">Toque para ver a lista (10 dias)</p>
+                </div>
+                <div class="flex gap-4 mb-10">
+                    <div class="card-stats"><p class="text-[9px] font-bold text-slate-500 uppercase">Estoque OK</p><h4 class="text-2xl font-black text-white" id="count_est">0</h4></div>
+                    <div class="card-stats border-orange-500/30"><p class="text-[9px] font-bold text-orange-500 uppercase">Gôndola OK</p><h4 class="text-2xl font-black text-orange-500" id="count_pdv">0</h4></div>
+                </div>
+            </div>
+
+            <!-- ESTOQUE -->
+            <div id="tab_estoque" class="aba-pagina">
+                <h2 class="text-2xl font-black uppercase italic mb-8 border-l-8 border-white pl-4">Depósito</h2>
+                <div id="lista_est" class="space-y-4"></div>
+            </div>
+
+            <!-- LOJA -->
+            <div id="tab_loja" class="aba-pagina">
+                <h2 class="text-2xl font-black uppercase italic mb-8 border-l-8 border-orange-500 pl-4 text-orange-500">Gôndola</h2>
+                <div id="lista_loj" class="space-y-4"></div>
+            </div>
+
+            <!-- NOVO -->
+            <div id="tab_add" class="aba-pagina">
+                <div class="space-y-6">
+                    <h2 class="text-xl font-bold text-center uppercase italic">Novo Registro</h2>
+                    <div class="h-44 bg-[#0d1117] rounded-3xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center overflow-hidden" onclick="document.getElementById('in_foto').click()">
+                        <div id="txt_foto" class="text-center">
+                            <i class="fas fa-camera text-4xl text-orange-500 mb-2"></i>
+                            <p class="text-xs font-bold text-slate-500 uppercase">Tirar Foto</p>
+                        </div>
+                        <img id="prev_foto" class="hidden w-full h-full object-cover">
+                        <input type="file" id="in_foto" accept="image/*" capture="environment" class="hidden" onchange="tratarFoto(this)">
+                    </div>
+                    <select id="in_loc" class="input-ios font-bold text-orange-500">
+                        <option value="estoque">📦 No Depósito</option>
+                        <option value="loja">🏬 Na Loja (PDV)</option>
+                    </select>
+                    <input type="text" id="in_nome" class="input-ios" placeholder="Nome do Produto">
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="number" id="in_qtd" value="1" class="input-ios">
+                        <input type="date" id="in_data" class="input-ios text-xs">
+                    </div>
+                    <button onclick="salvarItem()" class="btn-aurora">Gravar</button>
+                </div>
+            </div>
+
+            <!-- GABRIEL -->
+            <div id="tab_gabriel" class="aba-pagina">
+                <h2 class="text-2xl font-black uppercase italic mb-8 border-l-8 border-blue-500 pl-4 text-blue-500 text-center uppercase">Suporte Gabriel</h2>
+                <div class="space-y-6">
+                    <input type="text" id="msg_loja" class="input-ios" placeholder="Sua Loja Atual?">
+                    <div class="bg-[#0d1117] p-4 rounded-2xl border border-blue-500/30">
+                        <h3 class="text-[10px] font-bold text-blue-400 uppercase mb-3 tracking-widest">Merchandising & Uniforme</h3>
+                        <div id="merch_list" class="space-y-1">
+                            <label class="merch-item"><input type="checkbox" value="Etiqueta Aurora"> Etiqueta Aurora</label>
+                            <label class="merch-item"><input type="checkbox" value="Etiqueta Nobre"> Etiqueta Nobre</label>
+                            <label class="merch-item"><input type="checkbox" value="Etiqueta Salame Premium"> Etiqueta Salame Premium</label>
+                            <label class="merch-item">
+                                <input type="checkbox" id="check_uniforme" value="Uniforme" onchange="document.getElementById('setor_uniforme').classList.toggle('hidden', !this.checked)"> 
+                                <strong>Solicitar Uniforme</strong>
+                            </label>
+                            <div id="setor_uniforme" class="hidden space-y-2 p-2 bg-[#111827] rounded-xl border border-white/5">
+                                <div class="grid-uniforme"><span>Bota</span><input type="number" id="uni_bota" class="input-uni" placeholder="Nº"></div>
+                                <div class="grid-uniforme"><span>Calça Térmica</span><input type="text" id="uni_calca_term" class="input-uni" placeholder="P/M/G"></div>
+                                <div class="grid-uniforme"><span>Calça Aurora</span><input type="text" id="uni_calca_aur" class="input-uni" placeholder="P/M/G"></div>
+                                <div class="grid-uniforme"><span>Camisa Aurora</span><input type="text" id="uni_camisa_aur" class="input-uni" placeholder="P/M/G"></div>
+                                <div class="grid-uniforme"><span>Boné Aurora</span><input type="text" id="uni_bone" class="input-uni" placeholder="Qtd"></div>
+                                <div class="grid-uniforme"><span>Luva Térmica</span><input type="text" id="uni_luva_term" class="input-uni" placeholder="P/M/G"></div>
+                                <div class="grid-uniforme"><span>Luva de Corte</span><input type="text" id="uni_luva_cor" class="input-uni" placeholder="P/M/G"></div>
+                                <div class="grid-uniforme"><span>Japona</span><input type="text" id="uni_japona" class="input-uni" placeholder="P/M/G"></div>
+                                <div class="grid-uniforme"><span>Balaclava</span><input type="text" id="uni_bala" class="input-uni" placeholder="Tam"></div>
+                                <div class="grid-uniforme"><span>Meia Térmica</span><input type="number" id="uni_meia" class="input-uni" placeholder="Nº"></div>
+                                <div class="grid-uniforme"><span>Jaleco Aurora</span><input type="text" id="uni_jaleco" class="input-uni" placeholder="P/M/G"></div>
+                            </div>
+                        </div>
+                        <button onclick="zap('MERCH')" class="btn-aurora mt-4" style="background: #2563eb; height: 50px;">Enviar Pedido</button>
+                    </div>
+                    <textarea id="msg_itens" class="input-ios h-24 py-4" placeholder="Rupturas..."></textarea>
+                    <button onclick="zap('RUPTURA')" class="btn-aurora" style="background: #d97706;">Relatar Ruptura</button>
+                </div>
+            </div>
+
+            <!-- TREINO -->
+            <div id="tab_treino" class="aba-pagina">
+                <div class="bg-white/5 p-10 rounded-[3rem] border-t-8 border-yellow-500 text-center space-y-6">
+                    <i class="fas fa-graduation-cap text-7xl text-yellow-500"></i>
+                    <h2 class="text-2xl font-black uppercase text-white italic">Treinamentos</h2>
+                    <button onclick="window.open('https://aurora.konviva.com.br/', '_blank')" class="btn-aurora !bg-white !text-black font-black">Abrir Portal</button>
+                </div>
+            </div>
+        </div>
+
+        <nav class="nav-bar">
+            <button onclick="mudarAba('home')" class="nav-btn ativa" id="b_home"><i class="fas fa-house"></i><span>Home</span></button>
+            <button onclick="mudarAba('estoque')" class="nav-btn" id="b_estoque"><i class="fas fa-warehouse"></i><span>Estoque</span></button>
+            <button onclick="mudarAba('loja')" class="nav-btn" id="b_loja"><i class="fas fa-store"></i><span>Loja</span></button>
+            <button onclick="mudarAba('add')" class="nav-btn" id="b_add"><i class="fas fa-plus-circle"></i><span>Novo</span></button>
+            <button onclick="mudarAba('gabriel')" class="nav-btn" id="b_gabriel"><i class="fas fa-user-tie"></i><span>Gabriel</span></button>
+            <button onclick="mudarAba('treino')" class="nav-btn" id="b_treino"><i class="fas fa-graduation-cap"></i><span>Treino</span></button>
+        </nav>
+    </div>
+</div>
+
+<script>
+// STORAGE
+const DB = {
+    set: (k,v) => localStorage.setItem(k, JSON.stringify(v)),
+    get: (k) => JSON.parse(localStorage.getItem(k)) || []
+};
+
+let sessao = JSON.parse(localStorage.getItem('au_v45_sess')) || null;
+let picBase64 = "";
+
+// NAVEGAÇÃO ENTRE TELAS (FIX)
+function trocarTela(idAlvo) {
+    const telas = ['TELA_LOGIN', 'TELA_CADASTRO', 'TELA_APP'];
+    telas.forEach(id => {
+        document.getElementById(id).style.display = 'none';
+        document.getElementById(id).classList.remove('ativa');
+    });
+    
+    const alvo = document.getElementById(idAlvo);
+    alvo.style.display = 'flex';
+    alvo.classList.add('ativa');
+}
+
+function irParaCadastro() { trocarTela('TELA_CADASTRO'); }
+function irParaLogin() { trocarTela('TELA_LOGIN'); }
+
+// LOGIN E CADASTRO (REFORÇADO)
+function registrar() {
+    const n = document.getElementById('reg_nome').value;
+    const e = document.getElementById('reg_email').value;
+    const p = document.getElementById('reg_pass').value;
+    
+    if(!n || !e || !p) return alert("Por favor, preencha todos os campos.");
+    
+    let listaUsuarios = DB.get('au_v45_users');
+    
+    if(listaUsuarios.find(u => u.email === e)) {
+        return alert("Este e-mail já está em uso.");
+    }
+    
+    listaUsuarios.push({nome: n, email: e, senha: p});
+    DB.set('au_v45_users', listaUsuarios);
+    
+    alert("Conta criada com sucesso! Faça seu login.");
+    irParaLogin();
+}
+
+function fazerLogin() {
+    const emailInformado = document.getElementById('log_email').value;
+    const senhaInformada = document.getElementById('log_pass').value;
+    
+    let listaUsuarios = DB.get('au_v45_users');
+    const usuarioEncontrado = listaUsuarios.find(u => u.email === emailInformado && u.senha === senhaInformada);
+    
+    if(usuarioEncontrado) {
+        sessao = usuarioEncontrado;
+        localStorage.setItem('au_v45_sess', JSON.stringify(usuarioEncontrado));
+        entrarApp();
+    } else {
+        alert("E-mail ou senha incorretos.");
+    }
+}
+
+function entrarApp() {
+    trocarTela('TELA_APP');
+    document.getElementById('header_nome').innerText = sessao.nome.toUpperCase();
+    mudarAba('home');
+}
+
+function logout() {
+    localStorage.removeItem('au_v45_sess');
+    location.reload();
+}
+
+// NAVEGAÇÃO ABAS
+function mudarAba(id) {
+    document.querySelectorAll('.aba-pagina').forEach(a => a.style.display = 'none');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('ativa'));
+    document.getElementById('tab_' + id).style.display = 'block';
+    document.getElementById('b_' + id).classList.add('ativa');
+    renderApp();
+}
+
+function abrirNotificacao() { document.getElementById('notificacao_vencidos').style.display = 'block'; }
+function fecharNotificacao() { document.getElementById('notificacao_vencidos').style.display = 'none'; }
+
+// PRODUTOS
+function salvarItem() {
+    const n = document.getElementById('in_nome').value;
+    const d = document.getElementById('in_data').value;
+    const q = document.getElementById('in_qtd').value;
+    const l = document.getElementById('in_loc').value;
+    
+    if(!n || !d) return alert("Nome e Data são obrigatórios!");
+    
+    let prods = DB.get('au_v45_prods');
+    prods.push({ id: Date.now(), user: sessao.email, nome: n, data: d, qty: q, loc: l, img: picBase64 });
+    DB.set('au_v45_prods', prods);
+    
+    // Reset campos
+    document.getElementById('in_nome').value = "";
+    document.getElementById('prev_foto').style.display = 'none';
+    document.getElementById('txt_foto').style.display = 'block';
+    picBase64 = "";
+    alert("Produto salvo!");
+    mudarAba('home');
+}
+
+function editarItem(id) {
+    let prods = DB.get('au_v45_prods');
+    const index = prods.findIndex(x => x.id === id);
+    if(index === -1) return;
+    
+    const nQ = prompt("Nova Quantidade:", prods[index].qty);
+    const nD = prompt("Nova Data (AAAA-MM-DD):", prods[index].data);
+    
+    if(nQ !== null) prods[index].qty = nQ;
+    if(nD !== null) prods[index].data = nD;
+    
+    DB.set('au_v45_prods', prods);
+    renderApp();
+}
+
+function renderApp() {
+    if(!sessao) return;
+    let prods = DB.get('au_v45_prods');
+    const meus = prods.filter(p => p.user === sessao.email);
+    
+    const lv = document.getElementById('lista_vencidos_detalhe');
+    const le = document.getElementById('lista_est');
+    const ll = document.getElementById('lista_loj');
+    
+    lv.innerHTML = le.innerHTML = ll.innerHTML = "";
+    let cC=0, cE=0, cL=0;
+    const hoje = new Date().setHours(0,0,0,0);
+
+    meus.forEach(p => {
+        const venc = new Date(p.data + "T00:00:00").setHours(0,0,0,0);
+        const diff = Math.ceil((venc - hoje) / 86400000);
+        const col = diff < 0 ? "text-red-500" : (diff <= 10 ? "text-orange-400" : "text-emerald-400");
+        
+        const card = `
+        <div class="card-item">
+            <img src="${p.img || 'https://via.placeholder.com/60?text=AURORA'}" class="prod-img">
+            <div class="flex-1 min-w-0">
+                <h4 class="font-bold text-[13px] uppercase truncate">${p.nome}</h4>
+                <div class="flex items-center gap-2 mt-1">
+                    <span class="text-[9px] font-black px-1.5 py-0.5 rounded border border-current ${col} uppercase">${diff < 0 ? 'Vencido' : diff + ' d'}</span>
+                    <span class="text-[10px] text-slate-500 font-bold">${p.data.split('-').reverse().join('/')}</span>
+                    <span class="text-[10px] text-slate-500 font-bold ml-1">x${p.qty}</span>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="editarItem(${p.id})"><i class="fas fa-edit text-blue-500 text-xs"></i></button>
+                <button onclick="deletarProd(${p.id})"><i class="fas fa-trash text-slate-600 text-xs"></i></button>
+            </div>
+        </div>`;
+
+        if (diff <= 10) { cC++; lv.innerHTML += card; } 
+        else {
+            if (p.loc === 'estoque') { cE++; le.innerHTML += card; } 
+            else { cL++; ll.innerHTML += card; }
+        }
+    });
+    
+    document.getElementById('crit_count').innerText = cC;
+    document.getElementById('count_est').innerText = cE;
+    document.getElementById('count_pdv').innerText = cL;
+}
+
+function tratarFoto(input) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        const img = new Image(); img.src = e.target.result;
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 250; canvas.height = img.height * (250 / img.width);
+            canvas.getContext('2d').drawImage(img, 0,0, canvas.width, canvas.height);
+            picBase64 = canvas.toDataURL('image/jpeg', 0.6);
+            document.getElementById('prev_foto').src = picBase64;
+            document.getElementById('prev_foto').style.display = 'block';
+            document.getElementById('txt_foto').style.display = 'none';
+        };
+    };
+    reader.readAsDataURL(input.files[0]);
+}
+
+function deletarProd(id) { 
+    if(confirm("Apagar item?")) { 
+        let prods = DB.get('au_v45_prods');
+        prods = prods.filter(p => p.id !== id); 
+        DB.set('au_v45_prods', prods); 
+        renderApp(); 
+    } 
+}
+
+function zap(tipo) {
+    const lj = document.getElementById('msg_loja').value || "Loja Geral";
+    if(tipo === 'MERCH') {
+        let msg = `*PEDIDO MATERIAIS - ${lj}*%0A%0A`;
+        document.querySelectorAll('#merch_list input[type="checkbox"]:checked').forEach(i => {
+            if(i.value !== "Uniforme") msg += `- ${i.value}%0A`;
+        });
+        if(document.getElementById('check_uniforme').checked) {
+            msg += `%0A*UNIFORME:*%0A`;
+            const it = {"Bota":"uni_bota", "Calça Térmica":"uni_calca_term", "Calça Aurora":"uni_calca_aur","Camisa Aurora":"uni_camisa_aur", "Boné":"uni_bone", "Luva Térmica":"uni_luva_term","Luva de Corte":"uni_luva_cor", "Japona":"uni_japona", "Balaclava":"uni_bala", "Meia Térmica":"uni_meia", "Jaleco Aurora":"uni_jaleco"};
+            for(let k in it) {
+                let v = document.getElementById(it[k]).value;
+                if(v) msg += `• ${k}: ${v}%0A`;
+            }
+        }
+        window.open(`https://wa.me/5511945076062?text=${msg}`);
+    } else {
+        window.open(`https://wa.me/5511945076062?text=*RUPTURA - ${lj}*%0A${document.getElementById('msg_itens').value}`);
+    }
+}
+
+// AUTO-LOGIN
+if(sessao) entrarApp();
+</script>
+</body>
+</html>
